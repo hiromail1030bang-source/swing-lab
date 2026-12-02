@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: swing-lab
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22.14.0
+      - key: OPENAI_API_KEY
+        sync: false

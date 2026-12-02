@@ -2,9 +2,12 @@ import cors from 'cors'
 import express from 'express'
 import multer from 'multer'
 import nodemailer from 'nodemailer'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const app = express()
-const port = process.env.API_PORT || 8787
+const port = process.env.PORT || process.env.API_PORT || 8787
+const distDirectory = fileURLToPath(new URL('./dist/', import.meta.url))
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 200 * 1024 * 1024 },
@@ -103,6 +106,19 @@ app.use((error, _request, response, _next) => {
   response.status(500).json({ error: '解析APIでエラーが発生しました。' })
 })
 
-app.listen(port, () => {
+if (process.env.NODE_ENV === 'production') {
+  app.use(express.static(distDirectory))
+  app.get('/{*path}', (request, response, next) => {
+    if (request.path === '/api' || request.path.startsWith('/api/')) {
+      next()
+      return
+    }
+    response.sendFile(join(distDirectory, 'index.html'), (error) => {
+      if (error) next(error)
+    })
+  })
+}
+
+app.listen(port, '0.0.0.0', () => {
   console.log(`Swing Lab API listening on http://localhost:${port}`)
 })

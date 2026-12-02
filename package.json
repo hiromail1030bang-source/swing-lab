@@ -5,6 +5,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "api": "node server.js",
+    "start": "node server.js",
     "dev:all": "concurrently \"npm run api\" \"npm run dev\""
   },
   "dependencies": {
